@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "dashboard:demo": "node DASHBOARD-demo/serve.js",
+    "dashboard:react": "npm run dev --prefix dashboard-react",
+    "dashboard:react:build": "npm run build --prefix dashboard-react",
     "build": "tsc",
     "start": "node dist/index.js",
     "poll": "tsx src/dev/polling.ts",
