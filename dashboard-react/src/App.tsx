@@ -3,6 +3,7 @@ import { useDashboardStore } from './store/useDashboardStore';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { Modals } from './components/Modals';
+import { LoginModal } from './components/LoginModal';
 
 // Views
 import { DashboardOverview } from './views/DashboardOverview';
@@ -17,10 +18,11 @@ import { SettingsView } from './views/SettingsView';
 import { RoadmapView } from './views/RoadmapView';
 
 export const App: React.FC = () => {
-  const { activeView, theme, syncFromBackend, toasts } = useDashboardStore();
+  const { activeView, theme, syncFromBackend, checkAuthSession, toasts } = useDashboardStore();
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    checkAuthSession();
     syncFromBackend();
   }, []);
 
@@ -46,6 +48,7 @@ export const App: React.FC = () => {
       </div>
 
       <Modals />
+      <LoginModal />
 
       {/* Toast Notification Container */}
       <div className="toast-container" aria-live="assertive">

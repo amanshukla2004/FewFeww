@@ -30,6 +30,14 @@ interface DashboardState {
   toasts: ToastMessage[];
   activeModal: string | null;
 
+  // Auth State
+  authToken: string | null;
+  isAuthenticated: boolean;
+  telegramUser: { id: string; telegramUserId: string; firstName: string; handle?: string } | null;
+  checkAuthSession: () => Promise<void>;
+  loginWithOtp: (code: string) => Promise<{ success: boolean; error?: string; message?: string }>;
+  logout: () => void;
+
   // Actions
   setView: (view: ActiveView) => void;
   toggleTheme: () => void;
@@ -219,6 +227,94 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   toasts: [],
   activeModal: null,
 
+  // Auth State
+  authToken: (typeof window !== 'undefined' && localStorage.getItem('fewfeww_auth_token')) || null,
+  isAuthenticated: typeof window !== 'undefined' && !!localStorage.getItem('fewfeww_auth_token'),
+  telegramUser: null,
+
+  checkAuthSession: async () => {
+    const token = get().authToken;
+    if (!token) return;
+    try {
+      const res = await fetch('/api/auth/me', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.user) {
+          set((state) => ({
+            isAuthenticated: true,
+            telegramUser: data.user,
+            userId: data.user.id || state.userId,
+            user: {
+              ...state.user,
+              id: data.user.id,
+              name: data.user.firstName || state.user.name,
+              handle: data.user.handle || `@tg_${data.user.telegramUserId}`,
+              avatar: (data.user.firstName || 'TG').slice(0, 2).toUpperCase(),
+            },
+          }));
+        }
+      } else {
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('fewfeww_auth_token');
+        }
+        set({ authToken: null, isAuthenticated: false, telegramUser: null });
+      }
+    } catch {
+      // Offline fallback
+    }
+  },
+
+  loginWithOtp: async (code: string) => {
+    try {
+      const res = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('fewfeww_auth_token', data.token);
+          if (data.user?.id) {
+            localStorage.setItem('fewfeww_user_id', data.user.id);
+          }
+        }
+        set((state) => ({
+          authToken: data.token,
+          isAuthenticated: true,
+          telegramUser: data.user,
+          userId: data.user?.id || state.userId,
+          user: {
+            ...state.user,
+            id: data.user?.id || state.user.id,
+            name: data.user?.firstName || state.user.name,
+            handle: data.user?.handle || `@tg_${data.user?.telegramUserId}`,
+            avatar: (data.user?.firstName || 'TG').slice(0, 2).toUpperCase(),
+          },
+        }));
+        await get().syncFromBackend();
+        return { success: true };
+      }
+      return { success: false, error: data.error, message: data.message };
+    } catch (e: any) {
+      return { success: false, error: 'NETWORK_ERROR', message: e.message || 'Network request failed' };
+    }
+  },
+
+  logout: () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('fewfeww_auth_token');
+    }
+    set({
+      authToken: null,
+      isAuthenticated: false,
+      telegramUser: null,
+    });
+    get().addToast('Logged out of dashboard session', 'info');
+  },
+
   setView: (view) => set({ activeView: view }),
 
   toggleTheme: () => {
@@ -254,7 +350,11 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
 
   syncFromBackend: async () => {
     try {
-      const res = await fetch(`/api/dashboard/stats?userId=${encodeURIComponent(get().userId)}`);
+      const headers: Record<string, string> = {};
+      if (get().authToken) {
+        headers['Authorization'] = `Bearer ${get().authToken}`;
+      }
+      const res = await fetch(`/api/dashboard/stats?userId=${encodeURIComponent(get().userId)}`, { headers });
       if (res.ok) {
         const data = await res.json();
         set((state) => ({

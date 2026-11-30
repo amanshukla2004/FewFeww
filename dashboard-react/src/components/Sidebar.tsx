@@ -12,6 +12,9 @@ import {
   Rocket,
   Sun,
   Moon,
+  Send,
+  LogOut,
+  LogIn,
 } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 import { ActiveView } from '../types';
@@ -30,7 +33,7 @@ const NAV_ITEMS: Array<{ id: ActiveView; label: string; icon: React.ReactNode }>
 ];
 
 export const Sidebar: React.FC = () => {
-  const { activeView, setView, theme, toggleTheme, user } = useDashboardStore();
+  const { activeView, setView, theme, toggleTheme, user, isAuthenticated, openModal, logout } = useDashboardStore();
 
   return (
     <aside className="sidebar" aria-label="Main Navigation">
@@ -60,30 +63,81 @@ export const Sidebar: React.FC = () => {
           {theme === 'dark' ? <Moon size={15} /> : <Sun size={15} />}
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '6px 4px' }}>
-          <div
+        {!isAuthenticated ? (
+          <button
+            onClick={() => openModal('telegram-login')}
             style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '50%',
-              background: 'var(--brand-accent)',
-              color: '#fff',
+              width: '100%',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              gap: '8px',
+              padding: '9px 12px',
+              borderRadius: '8px',
+              background: '#229ED9',
+              color: '#ffffff',
+              border: 'none',
+              fontWeight: 600,
               fontSize: '12px',
-              fontWeight: 700,
+              cursor: 'pointer',
+              marginTop: '4px',
+              boxShadow: '0 2px 6px rgba(34, 158, 217, 0.25)',
             }}
           >
-            {user.avatar || 'AS'}
-          </div>
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {user.name}
+            <Send size={13} />
+            <span>Sign In with Telegram</span>
+          </button>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '6px 4px' }}>
+            <div
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '50%',
+                background: 'var(--brand-accent)',
+                color: '#fff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '12px',
+                fontWeight: 700,
+              }}
+            >
+              {user.avatar || 'AS'}
             </div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{user.handle}</div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  color: 'var(--text-primary)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {user.name}
+              </div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{user.handle}</div>
+            </div>
+            <button
+              onClick={logout}
+              title="Sign Out"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--text-muted)',
+                cursor: 'pointer',
+                padding: '4px',
+                borderRadius: '4px',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <LogOut size={14} />
+            </button>
           </div>
-        </div>
+        )}
       </div>
     </aside>
   );

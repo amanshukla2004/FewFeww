@@ -78,14 +78,28 @@ FewFeww is engineered around five fundamental system constraints:
    Statutory compliance with India's Digital Personal Data Protection Act 2023: self-service `/export` generates streaming JSON & CSV archives, while `/deleteme` cascades a permanent hard-deletion of all user data.  
    👉 [ADR-005: Privacy, Consent & DPDP Act 2023 Compliance Architecture](docs/decisions/ADR-005-privacy-and-dpdp-compliance-architecture.md)
 
+6. **5-Stage Behavioral Inertia Ladder:**  
+   Progressive follow-through escalation (Soft Ping -> Direct Check -> Friction Reducer -> Social Sprint -> Graceful Drop) overcomes avoidance and task paralysis without alert fatigue.  
+   👉 [ADR-006: 5-Stage Behavioral Inertia-Breaking Reminder Ladder](docs/decisions/ADR-006-five-stage-behavioral-inertia-ladder.md)
+
+7. **Zero-Password Telegram OTP Authentication:**  
+   Instant, passwordless web dashboard sign-in via single-use 6-digit codes delivered by `@FewFewwDevBot` with 5-minute TTL, 30s cooldown, 5-attempt brute-force protection, and HMAC-SHA256 JWT sessions.  
+   👉 [ADR-007: Zero-Password Telegram OTP Web Dashboard Authentication](docs/decisions/ADR-007-zero-password-telegram-otp-web-authentication.md)
+
+8. **Dual Frontend Strategy (React 18 SPA + Fastify REST API):**  
+   Modern Vite + React 18 + TypeScript + Zustand SPA (`dashboard-react/`) alongside a zero-build diagnostic prototype (`DASHBOARD-demo/`), powered by unified `/api/dashboard/*` and `/api/auth/*` endpoints.  
+   👉 [ADR-008: Dual Frontend Strategy and Fastify REST API Architecture](docs/decisions/ADR-008-dual-frontend-and-fastify-rest-architecture.md)
+
 ---
 
 ## 🗂️ Project Directory Map
 
 ```text
 FewFeww/
+├── 📂 dashboard-react/            # React 18 + Vite + TypeScript + Zustand Web SPA
+├── 📂 DASHBOARD-demo/             # Zero-dependency vanilla HTML/CSS/JS prototype
 ├── 📂 docs/
-│   ├── 📂 decisions/              # Architecture Decision Records (ADRs)
+│   ├── 📂 decisions/              # Architecture Decision Records (ADRs 001-008)
 │   └── 📂 ideas/                  # Product concept and specification notes
 ├── 📂 migrations/                 # PostgreSQL incremental SQL migration scripts
 ├── 📂 src/
@@ -94,11 +108,14 @@ FewFeww/
 │   │   ├── user.repo.ts           # User profiles, onboarding state & preferences
 │   │   └── inbox.repo.ts          # Idempotency log for webhook updates
 │   ├── 📂 routes/                 # Fastify HTTP route handlers
+│   │   ├── auth.ts                # Telegram OTP login & JWT verification
 │   │   ├── webhook.ts             # Telegram webhook ingress with idempotency
 │   │   ├── whatsapp.ts            # Meta WhatsApp Cloud API gateway
-│   │   ├── dashboard.ts           # Interactive analytics dashboard
+│   │   ├── dashboard.ts           # Interactive analytics dashboard REST API
 │   │   └── landing.ts             # Accessible landing page & pricing grid
 │   ├── 📂 services/               # Core business domain services
+│   │   ├── auth.service.ts        # Zero-dep HMAC-SHA256 JWT & OTP security
+│   │   ├── dashboard.service.ts   # Unified aggregator & 5-stage reminder actions
 │   │   ├── task.service.ts        # Task lifecycle, fuzzy matching & reminders
 │   │   ├── reminder.worker.ts     # Persistent poller with SKIP LOCKED
 │   │   ├── nudge.policy.ts        # 5-Stage Nudge Ladder & quiet hours logic

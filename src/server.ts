@@ -7,6 +7,7 @@ import { webhookRoutes } from './routes/webhook.js';
 import { whatsappRoutes } from './routes/whatsapp.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { landingRoutes } from './routes/landing.js';
+import { authRoutes } from './routes/auth.js';
 
 export function buildServer() {
   const app = Fastify({
@@ -42,6 +43,9 @@ export function buildServer() {
 
   // Register Interactive Web Dashboard Route
   app.register(dashboardRoutes);
+
+  // Register Auth & Telegram OTP Login Routes
+  app.register(authRoutes);
 
   // Register Landing Website & Transparent Pricing Page
   app.register(landingRoutes);

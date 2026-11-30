@@ -327,6 +327,13 @@ export class UpdateDispatcher {
       return;
     }
 
+    // 1.1 Natural text login request: "login", "log in", "loggin in the dashboard", etc.
+    if (/^(login|log\s*in|loggin)(\s+(in|to|on)?\s*(the\s*)?dashboard)?$/i.test(text.trim())) {
+      const res = await commandRouter.handleCommand(user, '/login');
+      await this.sendBotMessage(user.id, chatId, res.text, res.keyboard);
+      return;
+    }
+
     // 2. Strict Onboarding Gate: If not ACTIVE, prompt user to finish onboarding
     if (user.onboarding_state !== 'ACTIVE') {
       const prompt = onboardingService.getPendingStepPrompt(user);

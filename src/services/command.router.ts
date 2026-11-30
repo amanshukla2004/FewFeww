@@ -10,6 +10,7 @@ import { momService } from './mom.service.js';
 import { dailySummaryService } from './daily.summary.service.js';
 import { memoryService } from './memory.service.js';
 import { jobService } from './job.service.js';
+import { authService } from './auth.service.js';
 
 export interface CommandResponse {
   text: string;
@@ -33,6 +34,24 @@ export class CommandRouter {
         };
       }
       return { text: joinRes.formattedText };
+    }
+
+    // Handle Deep-Link Dashboard Login: /start login or /start web
+    if (cmd === '/start' && (arg === 'login' || arg === 'web')) {
+      const otp = await authService.generateOtpForTelegramUser(
+        user.telegram_user_id,
+        user.first_name || 'Friend'
+      );
+      const formattedCode = `${otp.code.slice(0, 3)} ${otp.code.slice(3)}`;
+      return {
+        text:
+          `🔐 <b>FewFeww Web Dashboard Login</b>\n\n` +
+          `Your single-use login code is:\n\n` +
+          `👉 <code>${formattedCode}</code> 👈\n\n` +
+          `⏱ Valid for <b>5 minutes</b>.\n` +
+          `Enter this 6-digit code on the dashboard web page to sign in.\n\n` +
+          `<i>⚠️ Never share this code with anyone.</i>`,
+      };
     }
 
     // Handle /job_<id> shortcuts
@@ -61,6 +80,7 @@ export class CommandRouter {
             `👋 <b>Welcome back, ${user.first_name || 'friend'}!</b>\n\n` +
             `I'm active and tracking your tasks. Forward me a deadline message or type a task directly.\n\n` +
             `<b>Commands:</b>\n` +
+            `• /login — Web dashboard login OTP\n` +
             `• /today — View today's priorities\n` +
             `• /list — View upcoming 7-day schedule\n` +
             `• /contacts — View contact directory\n` +
@@ -69,6 +89,23 @@ export class CommandRouter {
             `• /pause — Pause nudges temporarily\n` +
             `• /help — Cheatsheet and tips`,
         };
+
+      case '/login': {
+        const otp = await authService.generateOtpForTelegramUser(
+          user.telegram_user_id,
+          user.first_name || 'Friend'
+        );
+        const formattedCode = `${otp.code.slice(0, 3)} ${otp.code.slice(3)}`;
+        return {
+          text:
+            `🔐 <b>FewFeww Web Dashboard Login</b>\n\n` +
+            `Your single-use login code is:\n\n` +
+            `👉 <code>${formattedCode}</code> 👈\n\n` +
+            `⏱ Valid for <b>5 minutes</b>.\n` +
+            `Enter this 6-digit code on the dashboard web page to sign in.\n\n` +
+            `<i>⚠️ Never share this code with anyone.</i>`,
+        };
+      }
 
       case '/help':
         return {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Sun, Bell, Trophy } from 'lucide-react';
+import { Sparkles, Sun, Bell, Trophy, Send, LogOut, CheckCircle } from 'lucide-react';
 import { useDashboardStore } from '../store/useDashboardStore';
 
 const TITLES: Record<string, string> = {
@@ -16,7 +16,7 @@ const TITLES: Record<string, string> = {
 };
 
 export const Header: React.FC = () => {
-  const { activeView, user, backendConnected, openModal } = useDashboardStore();
+  const { activeView, user, backendConnected, isAuthenticated, openModal, logout } = useDashboardStore();
 
   return (
     <header className="header" role="banner">
@@ -25,6 +25,62 @@ export const Header: React.FC = () => {
       </div>
 
       <div className="header-right">
+        {/* Telegram OTP Login Button or Status */}
+        {!isAuthenticated ? (
+          <button
+            className="btn btn-sm"
+            onClick={() => openModal('telegram-login')}
+            style={{
+              background: '#229ED9',
+              color: '#ffffff',
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              border: 'none',
+              cursor: 'pointer',
+              boxShadow: '0 2px 6px rgba(34, 158, 217, 0.25)',
+            }}
+          >
+            <Send size={13} />
+            <span>Log In with Telegram</span>
+          </button>
+        ) : (
+          <div
+            className="karma-badge"
+            style={{
+              background: 'rgba(34, 158, 217, 0.12)',
+              color: '#229ED9',
+              borderColor: 'rgba(34, 158, 217, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+            title={`Logged in as ${user.name}`}
+          >
+            <CheckCircle size={13} />
+            <span>{user.name.split(' ')[0]}</span>
+            <button
+              onClick={logout}
+              title="Log out"
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--text-muted)',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                padding: '2px',
+                marginLeft: '4px',
+              }}
+            >
+              <LogOut size={12} />
+            </button>
+          </div>
+        )}
+
         {/* Live Fastify Backend Sync Indicator */}
         <div
           className="karma-badge"

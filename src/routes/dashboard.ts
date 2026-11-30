@@ -7,6 +7,7 @@ import { privacyService } from '../services/privacy.service.js';
 import { taskService } from '../services/task.service.js';
 import { habitService } from '../services/habit.service.js';
 import { circleService } from '../services/circle.service.js';
+import { authService } from '../services/auth.service.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,6 +43,22 @@ function serveStaticFile(filePath: string, reply: FastifyReply) {
   return reply.send(stream);
 }
 
+function validateAuth(req: FastifyRequest, reply: FastifyReply): string | null {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.substring(7).trim();
+    const verification = authService.verifyJwtToken(token);
+    if (!verification.valid || !verification.payload?.sub) {
+      reply.code(401).send({ error: 'UNAUTHORIZED', message: verification.error || 'Invalid or expired session token' });
+      return null;
+    }
+    return String(verification.payload.sub);
+  }
+  const query = (req.query || {}) as Record<string, string>;
+  const body = (req.body || {}) as Record<string, any>;
+  return String(query.userId || query.user_id || body.userId || body.user_id || '1');
+}
+
 export async function dashboardRoutes(app: FastifyInstance) {
   // ==========================================
   // 1. DATA API ENDPOINTS
@@ -51,8 +68,8 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Unified Dashboard Stats (User, Reminders, Tasks, Habits, Circles, Notes)
    */
   app.get('/api/dashboard/stats', async (req: FastifyRequest, reply: FastifyReply) => {
-    const query = req.query as Record<string, string>;
-    const userId = query.userId || query.user_id || '1';
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     const stats = await dashboardService.getDashboardStats(String(userId));
     return reply.code(200).send(stats);
   });
@@ -61,7 +78,8 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Update Top 3 Vital Few Focus Items
    */
   app.post('/api/dashboard/top3', async (req: FastifyRequest, reply: FastifyReply) => {
-    const body = (req.body || {}) as { userId?: string; items?: string[] };
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     return reply.code(200).send({ success: true, message: 'Top 3 focus committed' });
   });
 
@@ -69,7 +87,8 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Toggle Top 3 Focus Item
    */
   app.post('/api/dashboard/top3/toggle', async (req: FastifyRequest, reply: FastifyReply) => {
-    const body = (req.body || {}) as { userId?: string; itemId?: string };
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     return reply.code(200).send({ success: true, karmaAwarded: 10 });
   });
 
@@ -77,13 +96,13 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Create Reminder (Initializes 5-Stage Nudge Ladder)
    */
   app.post('/api/dashboard/reminders', async (req: FastifyRequest, reply: FastifyReply) => {
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     const body = (req.body || {}) as {
-      userId?: string;
       title: string;
       dueTime?: string;
       category?: string;
     };
-    const userId = String(body.userId || '1');
     try {
       await taskService.createTask({
         userId,
@@ -101,9 +120,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Complete Reminder
    */
   app.post('/api/dashboard/reminders/:id/complete', async (req: FastifyRequest, reply: FastifyReply) => {
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const query = req.query as Record<string, string>;
-    const userId = query.userId || '1';
     const res = await dashboardService.completeReminder(userId, id);
     return reply.code(200).send(res);
   });
@@ -112,9 +131,10 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Snooze Reminder
    */
   app.post('/api/dashboard/reminders/:id/snooze', async (req: FastifyRequest, reply: FastifyReply) => {
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const body = (req.body || {}) as { userId?: string; option?: '1h' | 'tonight' | 'tomorrow' };
-    const userId = String(body.userId || '1');
+    const body = (req.body || {}) as { option?: '1h' | 'tonight' | 'tomorrow' };
     const res = await dashboardService.snoozeReminder(userId, id, body.option || '1h');
     return reply.code(200).send(res);
   });
@@ -123,9 +143,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Escalate Reminder Stage
    */
   app.post('/api/dashboard/reminders/:id/escalate', async (req: FastifyRequest, reply: FastifyReply) => {
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const query = req.query as Record<string, string>;
-    const userId = query.userId || '1';
     const res = await dashboardService.escalateReminder(userId, id);
     return reply.code(200).send(res);
   });
@@ -134,9 +154,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Drop / Archive Reminder (Guilt-Free Clean Slate)
    */
   app.post('/api/dashboard/reminders/:id/drop', async (req: FastifyRequest, reply: FastifyReply) => {
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const query = req.query as Record<string, string>;
-    const userId = query.userId || '1';
     const res = await dashboardService.dropReminder(userId, id);
     return reply.code(200).send(res);
   });
@@ -145,8 +165,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Create Categorized Task
    */
   app.post('/api/dashboard/tasks', async (req: FastifyRequest, reply: FastifyReply) => {
-    const body = (req.body || {}) as { userId?: string; title: string; category?: string };
-    const userId = String(body.userId || '1');
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
+    const body = (req.body || {}) as { title: string; category?: string };
     try {
       await taskService.createTask({
         userId,
@@ -163,9 +184,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Toggle Task Completion
    */
   app.post('/api/dashboard/tasks/:id/toggle', async (req: FastifyRequest, reply: FastifyReply) => {
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const query = req.query as Record<string, string>;
-    const userId = query.userId || '1';
     const res = await dashboardService.toggleTask(userId, id);
     return reply.code(200).send(res);
   });
@@ -174,9 +195,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Delete Task
    */
   app.delete('/api/dashboard/tasks/:id', async (req: FastifyRequest, reply: FastifyReply) => {
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     const { id } = req.params as { id: string };
-    const query = req.query as Record<string, string>;
-    const userId = query.userId || '1';
     await dashboardService.dropReminder(userId, id);
     return reply.code(200).send({ success: true });
   });
@@ -185,14 +206,14 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Log Habit / Metric Entry
    */
   app.post('/api/dashboard/habits/log', async (req: FastifyRequest, reply: FastifyReply) => {
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     const body = (req.body || {}) as {
-      userId?: string;
       habitName: string;
       value: number;
       unit?: string;
       notes?: string;
     };
-    const userId = String(body.userId || '1');
     try {
       await habitService.logHabit({
         userId,
@@ -211,8 +232,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Create Accountability Circle
    */
   app.post('/api/dashboard/circles', async (req: FastifyRequest, reply: FastifyReply) => {
-    const body = (req.body || {}) as { userId?: string; name: string };
-    const userId = String(body.userId || '1');
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
+    const body = (req.body || {}) as { name: string };
     let circle = null;
     try {
       circle = await circleService.createCircle(userId, body.name);
@@ -226,8 +248,9 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * Chat with Assistant Companion
    */
   app.post('/api/dashboard/chat', async (req: FastifyRequest, reply: FastifyReply) => {
-    const body = (req.body || {}) as { userId?: string; message: string };
-    const userId = String(body.userId || '1');
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
+    const body = (req.body || {}) as { message: string };
     const response = await dashboardService.processChat(userId, body.message || '');
     return reply.code(200).send(response);
   });
@@ -236,8 +259,8 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * India DPDP Act 2023 - Complete Data Export (/export)
    */
   app.get('/api/dashboard/export', async (req: FastifyRequest, reply: FastifyReply) => {
-    const query = req.query as Record<string, string>;
-    const userId = query.userId || query.user_id || '1';
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     try {
       const exportData = await privacyService.getUserExportPayload(String(userId));
       reply.header('Content-Disposition', `attachment; filename="fewfeww-export-${userId}.json"`);
@@ -253,8 +276,8 @@ export async function dashboardRoutes(app: FastifyInstance) {
    * India DPDP Act 2023 - Right to be Forgotten (/deleteme)
    */
   app.post('/api/dashboard/deleteme', async (req: FastifyRequest, reply: FastifyReply) => {
-    const body = (req.body || {}) as { userId?: string };
-    const userId = String(body.userId || '1');
+    const userId = validateAuth(req, reply);
+    if (!userId) return;
     try {
       await privacyService.deleteUserCascade(userId);
     } catch (e) {
