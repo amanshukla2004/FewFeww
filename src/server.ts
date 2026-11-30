@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import sensible from '@fastify/sensible';
 import cors from '@fastify/cors';
+import rateLimit from '@fastify/rate-limit';
 import { config } from './config.js';
 import { healthRoutes } from './routes/health.js';
 import { webhookRoutes } from './routes/webhook.js';
@@ -18,7 +19,41 @@ export function buildServer() {
   });
 
   app.register(sensible);
-  app.register(cors, { origin: true });
+
+  // Volumetric Rate Limiter (DDoS and Flooding Protection)
+  app.register(rateLimit, {
+    max: config.nodeEnv === 'test' ? 1000 : 120,
+    timeWindow: '1 minute',
+    allowList: (req) => req.url === '/health',
+  });
+
+  // Strict CORS Policy
+  const allowedOriginsSet = new Set(config.allowedOrigins);
+  if (config.appBaseUrl) {
+    try {
+      allowedOriginsSet.add(new URL(config.appBaseUrl).origin);
+    } catch {
+      allowedOriginsSet.add(config.appBaseUrl);
+    }
+  }
+
+  app.register(cors, {
+    origin: (origin, cb) => {
+      // Allow requests with no origin (mobile apps, webhooks, server-to-server, curl)
+      if (!origin) return cb(null, true);
+      // Allow explicitly configured origins or localhost dev ports
+      if (
+        allowedOriginsSet.has(origin) ||
+        origin.startsWith('http://localhost:') ||
+        origin.startsWith('http://127.0.0.1:')
+      ) {
+        return cb(null, true);
+      }
+      return cb(new Error('Cross-Origin Request Blocked by FewFeww Security Policy'), false);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  });
 
   // Security Headers (CSP, HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy)
   app.addHook('onSend', async (_request, reply) => {

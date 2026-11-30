@@ -3,7 +3,7 @@ import { pool } from '../db/pool.js';
 import { userRepo } from '../db/user.repo.js';
 import { config } from '../config.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || config.telegramWebhookSecret || 'fewfeww-default-super-secure-jwt-secret-2026';
+const JWT_SECRET = config.jwtSecret;
 const OTP_EXPIRY_MINUTES = 5;
 const COOLDOWN_SECONDS = 30;
 

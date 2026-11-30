@@ -3,9 +3,10 @@ import { userRepo } from '../db/user.repo.js';
 import { whatsappClient } from '../services/whatsapp.client.js';
 import { taskService } from '../services/task.service.js';
 import { habitService } from '../services/habit.service.js';
+import { config } from '../config.js';
 
 export async function whatsappRoutes(app: FastifyInstance) {
-  const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'fewfeww_wa_verify_secret';
+  const verifyToken = config.whatsappVerifyToken;
 
   /**
    * Meta Webhook Verification Endpoint (GET)

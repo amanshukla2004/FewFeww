@@ -19,6 +19,14 @@ export async function authRoutes(app: FastifyInstance) {
    */
   app.post(
     '/api/auth/verify-otp',
+    {
+      config: {
+        rateLimit: {
+          max: config.nodeEnv === 'test' ? 100 : 15,
+          timeWindow: '1 minute',
+        },
+      },
+    },
     async (request: FastifyRequest<{ Body: VerifyOtpBody }>, reply: FastifyReply) => {
       const { code, sessionRef } = request.body || {};
 
@@ -102,6 +110,14 @@ export async function authRoutes(app: FastifyInstance) {
    */
   app.post(
     '/api/auth/request-otp',
+    {
+      config: {
+        rateLimit: {
+          max: config.nodeEnv === 'test' ? 100 : 10,
+          timeWindow: '1 minute',
+        },
+      },
+    },
     async (request: FastifyRequest<{ Body: RequestOtpBody }>, reply: FastifyReply) => {
       const { telegramUserId, firstName } = request.body || {};
 

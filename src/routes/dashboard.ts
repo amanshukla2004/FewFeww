@@ -99,15 +99,23 @@ export async function dashboardRoutes(app: FastifyInstance) {
     const userId = validateAuth(req, reply);
     if (!userId) return;
     const body = (req.body || {}) as {
-      title: string;
+      title?: string;
       dueTime?: string;
       category?: string;
     };
+
+    if (!body.title || typeof body.title !== 'string' || body.title.trim().length === 0) {
+      return reply.code(400).send({ success: false, error: 'INVALID_TITLE', message: 'Reminder title is required.' });
+    }
+    if (body.title.length > 255) {
+      return reply.code(400).send({ success: false, error: 'TITLE_TOO_LONG', message: 'Title must not exceed 255 characters.' });
+    }
+
     try {
       await taskService.createTask({
         userId,
-        title: body.title,
-        category: body.category || 'General',
+        title: body.title.trim(),
+        category: (body.category || 'General').slice(0, 50),
         dueLocal: body.dueTime,
       });
     } catch (e) {
@@ -167,12 +175,20 @@ export async function dashboardRoutes(app: FastifyInstance) {
   app.post('/api/dashboard/tasks', async (req: FastifyRequest, reply: FastifyReply) => {
     const userId = validateAuth(req, reply);
     if (!userId) return;
-    const body = (req.body || {}) as { title: string; category?: string };
+    const body = (req.body || {}) as { title?: string; category?: string };
+
+    if (!body.title || typeof body.title !== 'string' || body.title.trim().length === 0) {
+      return reply.code(400).send({ success: false, error: 'INVALID_TITLE', message: 'Task title is required.' });
+    }
+    if (body.title.length > 255) {
+      return reply.code(400).send({ success: false, error: 'TITLE_TOO_LONG', message: 'Task title must not exceed 255 characters.' });
+    }
+
     try {
       await taskService.createTask({
         userId,
-        title: body.title,
-        category: body.category || 'General',
+        title: body.title.trim(),
+        category: (body.category || 'General').slice(0, 50),
       });
     } catch (e) {
       // Fallback
@@ -209,18 +225,26 @@ export async function dashboardRoutes(app: FastifyInstance) {
     const userId = validateAuth(req, reply);
     if (!userId) return;
     const body = (req.body || {}) as {
-      habitName: string;
-      value: number;
+      habitName?: string;
+      value?: number;
       unit?: string;
       notes?: string;
     };
+
+    if (!body.habitName || typeof body.habitName !== 'string' || body.habitName.trim().length === 0 || body.habitName.length > 100) {
+      return reply.code(400).send({ success: false, error: 'INVALID_HABIT_NAME', message: 'Habit name must be 1-100 characters.' });
+    }
+    if (typeof body.value !== 'number' || !Number.isFinite(body.value)) {
+      return reply.code(400).send({ success: false, error: 'INVALID_VALUE', message: 'A valid numeric value is required.' });
+    }
+
     try {
       await habitService.logHabit({
         userId,
-        habitName: body.habitName,
+        habitName: body.habitName.trim(),
         value: body.value,
-        unit: body.unit,
-        notes: body.notes,
+        unit: body.unit ? body.unit.slice(0, 30) : undefined,
+        notes: body.notes ? body.notes.slice(0, 1000) : undefined,
       });
     } catch (e) {
       // Fallback
@@ -234,10 +258,15 @@ export async function dashboardRoutes(app: FastifyInstance) {
   app.post('/api/dashboard/circles', async (req: FastifyRequest, reply: FastifyReply) => {
     const userId = validateAuth(req, reply);
     if (!userId) return;
-    const body = (req.body || {}) as { name: string };
+    const body = (req.body || {}) as { name?: string };
+
+    if (!body.name || typeof body.name !== 'string' || body.name.trim().length === 0 || body.name.length > 100) {
+      return reply.code(400).send({ success: false, error: 'INVALID_CIRCLE_NAME', message: 'Circle name must be 1-100 characters.' });
+    }
+
     let circle = null;
     try {
-      circle = await circleService.createCircle(userId, body.name);
+      circle = await circleService.createCircle(userId, body.name.trim());
     } catch (e) {
       // Fallback
     }
@@ -250,8 +279,16 @@ export async function dashboardRoutes(app: FastifyInstance) {
   app.post('/api/dashboard/chat', async (req: FastifyRequest, reply: FastifyReply) => {
     const userId = validateAuth(req, reply);
     if (!userId) return;
-    const body = (req.body || {}) as { message: string };
-    const response = await dashboardService.processChat(userId, body.message || '');
+    const body = (req.body || {}) as { message?: string };
+
+    if (!body.message || typeof body.message !== 'string' || body.message.trim().length === 0) {
+      return reply.code(400).send({ success: false, error: 'EMPTY_MESSAGE', message: 'Message cannot be empty.' });
+    }
+    if (body.message.length > 2000) {
+      return reply.code(400).send({ success: false, error: 'MESSAGE_TOO_LONG', message: 'Message must not exceed 2,000 characters.' });
+    }
+
+    const response = await dashboardService.processChat(userId, body.message.trim());
     return reply.code(200).send(response);
   });
 

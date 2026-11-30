@@ -1,12 +1,30 @@
 import dotenv from 'dotenv';
+import crypto from 'node:crypto';
 
 dotenv.config();
+
+const isProduction = process.env.NODE_ENV === 'production';
+
+// In production, JWT_SECRET is strictly mandatory with minimum 32 characters
+let resolvedJwtSecret = process.env.JWT_SECRET;
+if (!resolvedJwtSecret) {
+  if (isProduction) {
+    throw new Error('FATAL: JWT_SECRET environment variable is mandatory in production (min 32 characters).');
+  }
+  // Generate a non-predictable ephemeral secret for local dev/test if unset
+  resolvedJwtSecret = crypto.randomBytes(32).toString('hex');
+} else if (resolvedJwtSecret.length < 32 && isProduction) {
+  throw new Error('FATAL: JWT_SECRET must be at least 32 characters in production.');
+}
 
 export interface AppConfig {
   port: number;
   nodeEnv: string;
   appBaseUrl: string;
   databaseUrl: string;
+  jwtSecret: string;
+  whatsappVerifyToken: string;
+  allowedOrigins: string[];
   telegram: {
     botToken: string;
     botUsername: string;
@@ -34,6 +52,12 @@ export const config: AppConfig = {
   nodeEnv: process.env.NODE_ENV || 'development',
   appBaseUrl: process.env.APP_BASE_URL || 'http://localhost:8080',
   databaseUrl: process.env.DATABASE_URL || 'postgresql://fewfeww:devpassword@localhost:5432/fewfeww',
+  jwtSecret: resolvedJwtSecret,
+  whatsappVerifyToken: process.env.WHATSAPP_VERIFY_TOKEN || 'fewfeww_wa_verify_secret',
+  allowedOrigins: (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   telegram: {
     botToken: process.env.TELEGRAM_BOT_TOKEN || '',
     botUsername: process.env.TELEGRAM_BOT_USERNAME || 'FewFewwDevBot',
