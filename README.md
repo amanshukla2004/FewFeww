@@ -96,41 +96,51 @@ FewFeww is engineered around five fundamental system constraints:
 
 ```text
 FewFeww/
-├── 📂 dashboard-react/            # React 18 + Vite + TypeScript + Zustand Web SPA
-├── 📂 DASHBOARD-demo/             # Zero-dependency vanilla HTML/CSS/JS prototype
-├── 📂 docs/
+├── 📂 backend/                    # Self-contained Fastify + Postgres + Bot API
+│   ├── 📂 src/
+│   │   ├── 📄 index.ts            # 1. Application bootstrap & worker orchestration
+│   │   ├── 📄 server.ts           # 2. Fastify HTTP server, CORS, rate-limit & routes
+│   │   ├── 📄 config.ts           # 3. Environment & secret validation
+│   │   ├── 📂 core/               # 4. Shared foundational infrastructure (db, clients, llm, time, resilience)
+│   │   ├── 📂 features/           # 5. Vertical feature slices (auth, dashboard, messaging, tasks, habits, etc.)
+│   │   ├── 📂 dev/                # Local dev polling runner
+│   │   └── 📂 evals/              # Golden eval harness
+│   ├── 📂 migrations/             # PostgreSQL incremental SQL migration scripts
+│   ├── 📂 scripts/                # Backup & webhook setup helpers
+│   ├── 📄 Dockerfile              # Backend multi-stage container build
+│   ├── 📄 package.json            # Backend dependencies & scripts
+│   └── 📄 tsconfig.json
+│
+├── 📂 frontend/                   # React 18 + Vite + TypeScript + Zustand Web SPA
+│   ├── 📂 src/
+│   │   ├── 📄 main.tsx / App.tsx
+│   │   ├── 📂 store/              # Zustand global state & auth session
+│   │   ├── 📂 components/         # Shared Header, Sidebar & global modals
+│   │   └── 📂 features/           # Feature views (auth, overview, chat, reminders, tasks, habits, etc.)
+│   └── 📄 package.json
+│
+├── 📂 plans/                      # Specifications, roadmaps & task trackers
+│   ├── 📂 current-mvp/            # Master MVP functional specs & playbook
+│   ├── 📂 roadmap/                # Post-beta roadmap and enterprise features
+│   ├── 📂 execution-steps/        # Step-by-step build guides
+│   ├── 📂 tasks/                  # Admin cockpit plan & todo tracker
+│   └── 📄 TODO.md
+│
+├── 📂 docs/                       # Architecture, ADRs & runbooks
 │   ├── 📂 decisions/              # Architecture Decision Records (ADRs 001-008)
-│   └── 📂 ideas/                  # Product concept and specification notes
-├── 📂 migrations/                 # PostgreSQL incremental SQL migration scripts
-├── 📂 src/
-│   ├── 📂 db/                     # Connection pool, repositories, and migration runner
-│   │   ├── pool.ts                # pg.Pool configuration
-│   │   ├── user.repo.ts           # User profiles, onboarding state & preferences
-│   │   └── inbox.repo.ts          # Idempotency log for webhook updates
-│   ├── 📂 routes/                 # Fastify HTTP route handlers
-│   │   ├── auth.ts                # Telegram OTP login & JWT verification
-│   │   ├── webhook.ts             # Telegram webhook ingress with idempotency
-│   │   ├── whatsapp.ts            # Meta WhatsApp Cloud API gateway
-│   │   ├── dashboard.ts           # Interactive analytics dashboard REST API
-│   │   └── landing.ts             # Accessible landing page & pricing grid
-│   ├── 📂 services/               # Core business domain services
-│   │   ├── auth.service.ts        # Zero-dep HMAC-SHA256 JWT & OTP security
-│   │   ├── dashboard.service.ts   # Unified aggregator & 5-stage reminder actions
-│   │   ├── task.service.ts        # Task lifecycle, fuzzy matching & reminders
-│   │   ├── reminder.worker.ts     # Persistent poller with SKIP LOCKED
-│   │   ├── nudge.policy.ts        # 5-Stage Nudge Ladder & quiet hours logic
-│   │   ├── date.resolver.ts       # 10-rule deterministic date engine
-│   │   ├── dispatcher.ts          # LLM tool-calling execution coordinator
-│   │   ├── mom.service.ts         # Meeting Minutes mode & voice note processing
-│   │   ├── vision.service.ts      # Image analysis & visual to-do extraction
-│   │   ├── habit.service.ts       # Habit streaks & numeric metric tracking
-│   │   ├── circle.service.ts      # Social circles & accountability reminders
-│   │   └── privacy.service.ts     # /export (JSON/CSV) & /deleteme cascade
-│   ├── index.ts                   # Application bootstrap & worker orchestration
-│   └── server.ts                  # Fastify HTTP server instantiation
-├── 📂 01-CURRENT-MVP/             # Master MVP functional specifications & playbook
-├── 📂 02-WORK-LATER-ROADMAP/      # Post-beta roadmap and enterprise features
-└── 📂 03-ARCHIVE/                 # Historical drafts and legacy notes
+│   ├── 📂 ideas/                  # Product concept and specification notes
+│   ├── 📄 architecture.svg        # System architecture diagram
+│   └── 📄 runbook.md              # Docker, runbook & interview guide
+│
+├── 📂 resources/                  # Media, UI screenshots & prototypes
+│   ├── 📂 assets/                 # Video & voice agent assets
+│   ├── 📂 screenshots/            # UI reference screenshots (01-17)
+│   └── 📂 demos/                  # HTML dashboard & voice-calling prototypes
+│
+├── 📄 docker-compose.yml          # Orchestrates db + backend + caddy
+├── 📄 Caddyfile                   # Reverse proxy config
+├── 📄 package.json                # Root wrapper scripts (dev:backend, dev:frontend, build, test)
+└── 📄 README.md
 ```
 
 ---

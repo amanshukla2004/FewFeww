@@ -1,0 +1,226 @@
+/**
+ * FewFeww Admin Console Stylesheet
+ * Inherits and extends Things 3 Design System:
+ * - High-density ops views
+ * - Emergency Kill Switch states
+ * - Zero-knowledge masked text styles
+ * - Tabular audit streams
+ */
+
+/* Admin Header Bar */
+.admin-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: var(--t3-bg-card);
+  border-bottom: 1px solid var(--t3-border);
+  z-index: 20;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.admin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Voice Escalation Emergency Kill Switch Banner */
+.killswitch-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.killswitch-button.armed {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--t3-green);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.killswitch-button.halted {
+  background: #ef4444;
+  color: #ffffff;
+  border: 1px solid #dc2626;
+  animation: pulse-red 1.8s infinite;
+}
+
+@keyframes pulse-red {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* Role Switcher Pill */
+.role-switcher-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--t3-bg-subtle);
+  border: 1px solid var(--t3-border);
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+.role-switcher-box select {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t3-text-primary);
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Zero Knowledge Masking */
+.masked-data {
+  font-family: monospace;
+  letter-spacing: 0.12em;
+  color: var(--t3-text-tertiary);
+  background: var(--t3-bg-subtle);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+/* High Density Ops Tables */
+.ops-table-container {
+  background: var(--t3-bg-card);
+  border: 1px solid var(--t3-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--t3-shadow-sm);
+}
+
+.ops-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.ops-table th {
+  background: var(--t3-bg-subtle);
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--t3-text-tertiary);
+  border-bottom: 1px solid var(--t3-border);
+}
+
+.ops-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--t3-border-light);
+  color: var(--t3-text-primary);
+  vertical-align: middle;
+}
+
+.ops-table tr:hover td {
+  background: var(--t3-bg-hover);
+}
+
+.ops-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Status Badges */
+.status-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.status-pill.active {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--t3-green);
+}
+.status-pill.warning {
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+}
+.status-pill.danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+.status-pill.neutral {
+  background: var(--t3-bg-subtle);
+  color: var(--t3-text-tertiary);
+  border: 1px solid var(--t3-border);
+}
+
+/* DPDP Countdown Badge */
+.dpdp-grace-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Permission Matrix Grid */
+.matrix-card {
+  background: var(--t3-bg-card);
+  border: 1px solid var(--t3-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.permission-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--t3-border-light);
+}
+.permission-row:last-child {
+  border-bottom: none;
+}
+
+/* Live Telemetry Stream */
+.telemetry-stream-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 480px;
+  overflow-y: auto;
+}
+.telemetry-event-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--t3-bg-subtle);
+  border: 1px solid var(--t3-border);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+}

@@ -1,0 +1,163 @@
+/**
+ * 5-Stage Nudge Ladder Visual Timeline & Kinetic Simulator
+ */
+.ladder-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  padding-left: 12px;
+}
+
+.ladder-timeline::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 24px;
+  left: 27px;
+  width: 2px;
+  background: var(--border-subtle);
+  z-index: 1;
+}
+
+.ladder-step {
+  display: flex;
+  gap: 16px;
+  position: relative;
+  z-index: 2;
+  transition: all 0.25s var(--ease-snappy);
+}
+
+.step-node {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+  flex-shrink: 0;
+  transition: all 0.3s var(--ease-snappy);
+}
+
+.ladder-step.active .step-node {
+  border-color: var(--brand-primary);
+  background: rgba(99, 102, 241, 0.2);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.5);
+}
+
+.ladder-step.stage-1 .step-node { border-color: var(--brand-cyan); color: var(--brand-cyan); }
+.ladder-step.stage-2 .step-node { border-color: var(--brand-amber); color: var(--brand-amber); }
+.ladder-step.stage-3 .step-node { border-color: var(--brand-violet); color: var(--brand-violet); }
+.ladder-step.stage-4 .step-node { border-color: var(--brand-emerald); color: var(--brand-emerald); }
+.ladder-step.stage-5 .step-node { border-color: var(--brand-rose); color: var(--brand-rose); }
+
+.step-card {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  transition: all 0.2s ease;
+}
+
+.step-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-strong);
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.step-title {
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step-timing {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+}
+
+.step-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+/* Micro-actions inside ladder step */
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.step-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.step-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--border-strong);
+}
+
+.step-btn-primary {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+.step-btn-primary:hover {
+  opacity: 0.9;
+}
+
+/* Friction Reducer Subtasks Box (Stage 3 Magic) */
+.friction-reducer-box {
+  background: rgba(139, 92, 246, 0.08);
+  border: 1px dashed rgba(139, 92, 246, 0.35);
+  border-radius: var(--radius-xs);
+  padding: 12px;
+  margin-top: 10px;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-main);
+  padding: 4px 0;
+}
+
+.subtask-bullet {
+  color: var(--brand-violet);
+  font-weight: bold;
+}

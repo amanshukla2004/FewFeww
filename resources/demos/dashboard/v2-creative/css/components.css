@@ -1,0 +1,249 @@
+/**
+ * Modern Micro-Components & Bento Widgets
+ */
+
+/* Card Headers */
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--brand-primary);
+}
+
+.card-heading {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.card-subheading {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* Momentum Radial Ring */
+.momentum-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 0;
+  gap: 20px;
+}
+
+.radial-ring-wrap {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radial-ring-wrap svg {
+  transform: rotate(-90deg);
+}
+
+.radial-center-text {
+  position: absolute;
+  text-align: center;
+}
+
+.radial-score {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--text-main);
+  line-height: 1;
+}
+
+.radial-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--brand-cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+
+.momentum-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.stat-row-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stat-row-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Vital Few (Top 3 Priority Flow) */
+.vital-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vital-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-subtle);
+  transition: all 0.2s var(--ease-snappy);
+  cursor: pointer;
+}
+
+.vital-item:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(99, 102, 241, 0.3);
+  transform: translateX(4px);
+}
+
+.vital-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(99, 102, 241, 0.15);
+  color: var(--brand-primary);
+}
+
+.vital-details {
+  flex: 1;
+}
+
+.vital-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.vital-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.vital-checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 2px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.vital-item.completed .vital-checkbox {
+  background: var(--brand-emerald);
+  border-color: var(--brand-emerald);
+  color: #fff;
+}
+
+.vital-item.completed .vital-title {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+/* Ambient Audio Sanctuary Pill */
+.ambient-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.06) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  margin-top: 14px;
+}
+
+.ambient-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ambient-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+}
+
+.wave-bar {
+  width: 3px;
+  height: 6px;
+  background: var(--brand-primary);
+  border-radius: 2px;
+  transition: height 0.15s ease;
+}
+
+.ambient-player.playing .wave-bar:nth-child(1) { animation: wave 1s infinite alternate; }
+.ambient-player.playing .wave-bar:nth-child(2) { animation: wave 0.8s infinite 0.2s alternate; }
+.ambient-player.playing .wave-bar:nth-child(3) { animation: wave 1.2s infinite 0.4s alternate; }
+.ambient-player.playing .wave-bar:nth-child(4) { animation: wave 0.7s infinite 0.1s alternate; }
+
+@keyframes wave {
+  from { height: 4px; }
+  to { height: 18px; }
+}
+
+.ambient-btn {
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  background: var(--brand-primary);
+  color: #fff;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.ambient-btn:hover {
+  opacity: 0.9;
+}

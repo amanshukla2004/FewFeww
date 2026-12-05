@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FewFeww — Admin Ops & Compliance Console</title>
+
+  <!-- Things 3 Design System & Admin Stylesheets -->
+  <link rel="stylesheet" href="css/things3.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body style="display: flex; flex-direction: column; height: 100vh; overflow: hidden;">
+  <!-- Admin Global Top Bar -->
+  <header class="admin-top-bar" id="admin-top-bar"></header>
+
+  <!-- Main Window -->
+  <div class="things-window" style="flex: 1; height: calc(100vh - 54px);">
+    <!-- Left Navigation Sidebar -->
+    <aside class="things-sidebar" id="admin-sidebar" aria-label="Admin Navigation"></aside>
+
+    <!-- Main Canvas -->
+    <main class="things-canvas" id="admin-canvas" role="main"></main>
+  </div>
+
+  <!-- Modal / Drawer Container -->
+  <div id="admin-modal-container"></div>
+
+  <!-- Admin Application Bootstrap -->
+  <script type="module" src="js/admin-app.js"></script>
+</body>
+</html>

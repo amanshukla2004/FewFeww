@@ -1,0 +1,213 @@
+/**
+ * FewFeww 5-Stage Nudge Ladder UI Component
+ * 
+ * REACT MIGRATION NOTE:
+ * Maps to `<NudgeCard reminder={item} onComplete={...} onSnooze={...} onEscalate={...} />`
+ * and `<NudgeLadderProgressBar currentStage={item.nudgeStage} />`
+ */
+
+.nudge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.nudge-item-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.nudge-item-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.nudge-top-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nudge-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.nudge-bell-icon {
+  color: var(--brand-accent);
+  font-size: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.nudge-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.nudge-due-badge {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+/* 5-Stage Ladder Visual Progress Track */
+.ladder-track-container {
+  background: var(--bg-surface-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ladder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.ladder-stage-title {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ladder-step-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ladder-step {
+  height: 4px;
+  width: 24px;
+  border-radius: 2px;
+  background: var(--border-subtle);
+  transition: background-color var(--transition-fast);
+}
+
+.ladder-step.filled {
+  background: var(--brand-accent);
+}
+
+/* Stage color variations */
+.stage-1 .ladder-stage-title { color: var(--brand-accent); }
+.stage-1 .ladder-step.filled { background: var(--brand-accent); }
+
+.stage-2 .ladder-stage-title { color: var(--warning); }
+.stage-2 .ladder-step.filled { background: var(--warning); }
+
+.stage-3 .ladder-stage-title { color: #f97316; }
+.stage-3 .ladder-step.filled { background: #f97316; }
+
+.stage-4 .ladder-stage-title { color: var(--danger); }
+.stage-4 .ladder-step.filled { background: var(--danger); }
+
+.stage-5 .ladder-stage-title { color: var(--text-muted); }
+.stage-5 .ladder-step.filled { background: var(--text-muted); }
+
+/* Stage 3 Friction Reducer Breakdown list */
+.friction-box {
+  background: rgba(249, 115, 22, 0.08);
+  border: 1px dashed rgba(249, 115, 22, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+.friction-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #ea580c;
+}
+
+.friction-step-item {
+  margin-left: 14px;
+  margin-bottom: 2px;
+}
+
+/* Stage 4 Social Accountability Box */
+.buddy-alert-box {
+  background: var(--danger-subtle);
+  border: 1px dashed var(--danger);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+/* Action Buttons Row */
+.nudge-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.nudge-btn {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all var(--transition-fast);
+}
+
+.nudge-btn:hover {
+  background: var(--bg-surface-subtle);
+  color: var(--text-primary);
+}
+
+.nudge-btn-done {
+  background: var(--brand-primary);
+  color: var(--text-inverse);
+  border-color: var(--brand-primary);
+}
+.nudge-btn-done:hover {
+  opacity: 0.9;
+  color: var(--text-inverse);
+}
+
+.nudge-btn-escalate {
+  color: #ea580c;
+  border-color: rgba(234, 88, 12, 0.3);
+}
+.nudge-btn-escalate:hover {
+  background: rgba(234, 88, 12, 0.1);
+}
+
+.nudge-btn-drop {
+  color: var(--text-muted);
+}
+.nudge-btn-drop:hover {
+  color: var(--danger);
+}
